@@ -28,6 +28,7 @@ DISCORD_BOT_TOKEN = config.get("discord", "bot_token")
 ALLOWED_CHANNEL_ID = int(config.get("discord", "allowed_channel_id"))
 TRIVIA_DRAW_ROLE_ID = int(config.get("discord", "trivia_draw_role_id"))
 OPENAI_API_KEY = config.get("openai", "api_key")
+OPENAI_IMAGE_MODEL = config.get("openai", "image_model", fallback="gpt-image-2.6-sunburst")
 waiting_image_url = config.get("bot", "waiting_image_url")
 ADMIN_USER_ID = config.getint("bot", "admin_user_id", fallback=-1)
 DRAGONITE_API_URL = config.get("dragonite", "api_url", fallback="").rstrip("/")
@@ -789,12 +790,12 @@ async def image(ctx, *, prompt: str = None):
     try:
         combined_prompt = " ".join(msg["content"] for msg in context if msg["role"] == "user")
         response = await openai_client.images.generate(
-            model="gpt-image-1.5",
+            model=OPENAI_IMAGE_MODEL,
             prompt=combined_prompt,
             n=1,
             size="1024x1024"
         )
-        # gpt-image-1 returns base64-encoded images in response.data[0].b64_json
+        # GPT Image models return base64-encoded images in response.data[0].b64_json
         image_b64 = getattr(response.data[0], "b64_json", None)
         if not image_b64:
             await waiting_message.edit(content="Sorry, no image was returned by the API.")
@@ -834,7 +835,7 @@ async def reset(ctx):
 @bot.command()
 async def edit(ctx, *, prompt: str = None):
     """
-    Edit the last generated image using gpt-image-1 and a user-supplied prompt.
+    Edit the last generated image using a user-supplied prompt.
     """
     if not is_allowed_channel(ctx.channel.id):
         return
@@ -863,7 +864,7 @@ async def edit(ctx, *, prompt: str = None):
 
         # Pass files as (filename, bytes, mimetype)
         response = await openai_client.images.edit(
-            model="gpt-image-1.5",
+            model=OPENAI_IMAGE_MODEL,
             image=("image.png", image_data, "image/png"),
             mask=("mask.png", mask_data, "image/png"),
             prompt=prompt,

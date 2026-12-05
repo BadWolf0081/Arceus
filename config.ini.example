@@ -5,6 +5,7 @@ trivia_draw_role_id = 987654321098765432
 
 [openai]
 api_key = YOUR_OPENAI_API_KEY_HERE
+image_model = gpt-image-2.6-sunburst
 
 [bot]
 waiting_image_url = https://mir-s3-cdn-cf.behance.net/project_modules/disp/c3c4d331234507.564a1d23db8f9.gif
